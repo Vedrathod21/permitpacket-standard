@@ -1,9 +1,0 @@
-EXAMPLE COUNTY PERMIT APPLICATION FORM
-========================================
-Project: Sunrise Solar Array Phase 1
-Applicant: Alex Rivera, Sunrise Energy LLC
-Address: 100 Solar Way, Example City, CA
-Description: 5 MW ground-mounted PV array
-Valuation: $12,500,000
-Signature: /s/ Alex Rivera   Date: 2025-12-20
-(This file simulates a scanned wet-signed form.)
