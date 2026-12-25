@@ -271,7 +271,12 @@ export default function App() {
   const loadPacket = useCallback(
     async (id: string) => {
       const res = await fetch(`/api/packets/${encodeURIComponent(id)}`);
-      if (!res.ok) throw new Error("Packet not found");
+      if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error("PACKET_NOT_FOUND");
+        }
+        throw new Error(`Failed to load packet (HTTP ${res.status})`);
+      }
       const data = await res.json();
       applyServerBundle(data);
       setConfirmDeleteId(null);
@@ -295,10 +300,25 @@ export default function App() {
       try {
         const list = await loadSummaries();
         if (!cancelled && list.length > 0) {
-          await loadPacket(list[0].packet_id);
+          try {
+            await loadPacket(list[0].packet_id);
+          } catch (err) {
+            // Recover gracefully if an ephemeral serverless instance rotated between requests
+            if (err instanceof Error && err.message === "PACKET_NOT_FOUND") {
+              const refreshed = await loadSummaries();
+              if (!cancelled && refreshed.length > 0) {
+                await loadPacket(refreshed[0].packet_id);
+              }
+            } else {
+              throw err;
+            }
+          }
         }
       } catch (err) {
-        if (!cancelled) flash("error", err instanceof Error ? err.message : "Failed to initialize");
+        if (!cancelled) {
+          const msg = err instanceof Error ? err.message : "Failed to initialize";
+          flash("error", msg === "PACKET_NOT_FOUND" ? "Packet not found." : msg);
+        }
       } finally {
         if (!cancelled) setLoadingList(false);
       }

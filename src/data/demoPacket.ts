@@ -3,13 +3,15 @@ import {
   createAuditEvent,
   DocumentType,
   migratePacket,
-  newId,
   PacketBuilder,
   PacketStatus,
   type PermitPacket,
   SignatureType,
-  utcNowIso,
 } from "../permitpacket";
+
+export const DEMO_PACKET_ID = "PKT-SUNRISE-001";
+const DEMO_TS_CREATED = "2025-12-18T10:00:00.000Z";
+const DEMO_TS_SUBMITTED = "2025-12-20T16:00:00.000Z";
 
 export const SAMPLE_SCANNED_FORM_TEXT = `EXAMPLE COUNTY PERMIT APPLICATION FORM
 ========================================
@@ -134,6 +136,10 @@ export function createDemoPacket(): PermitPacket {
     .build();
 
   const migrated = migratePacket(base);
+  migrated.manifest.packet_id = DEMO_PACKET_ID;
+  migrated.manifest.created_at = DEMO_TS_CREATED;
+  migrated.manifest.updated_at = DEMO_TS_SUBMITTED;
+  migrated.manifest.last_updated = DEMO_TS_SUBMITTED;
   migrated.manifest.rule_profile = "building_and_environmental";
   migrated.manifest.assigned_reviewer = "M. Patel, Senior Planner";
   migrated.project.boundary = {
@@ -150,6 +156,27 @@ export function createDemoPacket(): PermitPacket {
     ],
   };
 
+  // Deterministic entity IDs so multi-instance serverless cold starts match identically
+  migrated.project.id = "PRJ-DEMO-01";
+  migrated.applicants.forEach((a, i) => {
+    a.id = `APP-DEMO-0${i + 1}`;
+  });
+  migrated.processes.forEach((p, i) => {
+    p.id = `PROC-DEMO-0${i + 1}`;
+  });
+  migrated.documents.forEach((d, i) => {
+    d.id = `DOC-DEMO-0${i + 1}`;
+  });
+  migrated.attachments.forEach((att, i) => {
+    att.id = `ATT-DEMO-0${i + 1}`;
+    att.document_ref_id = migrated.documents[i]?.id ?? null;
+    att.uploaded_at = DEMO_TS_SUBMITTED;
+  });
+  migrated.signatures.forEach((sig, i) => {
+    sig.id = `SIG-DEMO-0${i + 1}`;
+    sig.signed_at = DEMO_TS_SUBMITTED;
+  });
+
   if (migrated.processes[0]) {
     migrated.processes[0].permit_number = "BP-2025-00481";
   }
@@ -162,57 +189,58 @@ export function createDemoPacket(): PermitPacket {
 
   migrated.workflow_history = [
     {
-      id: newId("WFE"),
+      id: "WFE-DEMO-01",
       from_status: null,
       to_status: PacketStatus.DRAFT,
       actor: "Alex Rivera",
       actor_role: "applicant",
       reason: "Initial permit packet created",
-      timestamp: utcNowIso(),
+      timestamp: DEMO_TS_CREATED,
     },
     {
-      id: newId("WFE"),
+      id: "WFE-DEMO-02",
       from_status: PacketStatus.DRAFT,
       to_status: PacketStatus.SUBMITTED,
       actor: "Alex Rivera",
       actor_role: "applicant",
       reason: "Submitted with wet-signed application form and site plan",
-      timestamp: utcNowIso(),
+      timestamp: DEMO_TS_SUBMITTED,
     },
   ];
 
   migrated.tasks = [
     {
-      id: newId("TSK"),
+      id: "TSK-DEMO-01",
       title: "Verify wet-signed form against applicant record",
       assignee: "M. Patel, Senior Planner",
       status: "open",
       due_date: "2027-01-15",
       notes: "Confirm signature date and valuation match engineering estimate.",
-      created_at: utcNowIso(),
+      created_at: DEMO_TS_SUBMITTED,
     },
   ];
 
   migrated.comments = [
     {
-      id: newId("CMT"),
+      id: "CMT-DEMO-01",
       author: "Alex Rivera",
       author_role: "applicant",
       body: "Wet-signed application scan attached as primary evidence alongside structured project metadata.",
-      created_at: utcNowIso(),
+      created_at: DEMO_TS_SUBMITTED,
     },
   ];
 
-  migrated.audit_log = [
-    createAuditEvent({
-      action: "packet.seeded",
-      actor: "system",
-      actor_role: "admin",
-      resource_id: migrated.manifest.packet_id,
-      outcome: "success",
-      summary: "Seeded Sunrise Solar Array Phase 1 demo packet (v1.1.0 schema).",
-    }),
-  ];
+  const seedEvent = createAuditEvent({
+    action: "packet.seeded",
+    actor: "system",
+    actor_role: "admin",
+    resource_id: DEMO_PACKET_ID,
+    outcome: "success",
+    summary: "Seeded Sunrise Solar Array Phase 1 demo packet (v1.1.0 schema).",
+  });
+  seedEvent.id = "AUD-DEMO-01";
+  seedEvent.timestamp = DEMO_TS_SUBMITTED;
+  migrated.audit_log = [seedEvent];
 
   return migrated;
 }

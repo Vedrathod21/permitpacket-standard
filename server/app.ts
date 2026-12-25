@@ -78,11 +78,18 @@ app.use((_req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
-// In-memory sliding-window rate limiter for /api/*
+// In-memory sliding-window rate limiter for /api/* (bounded map)
 const requestBuckets = new Map<string, number[]>();
 app.use("/api", (req: Request, res: Response, next: NextFunction) => {
   const key = req.ip || "local";
   const now = Date.now();
+  if (requestBuckets.size > 500) {
+    for (const [k, list] of requestBuckets.entries()) {
+      const fresh = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (fresh.length === 0) requestBuckets.delete(k);
+      else requestBuckets.set(k, fresh);
+    }
+  }
   const prev = requestBuckets.get(key) ?? [];
   const active = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
   if (active.length >= RATE_MAX_REQUESTS) {
@@ -411,6 +418,7 @@ app.get("/api/packets", (_req: Request, res: Response) => {
 
 // Get single packet
 app.get("/api/packets/:id", (req: Request, res: Response) => {
+  if (packetStore.size === 0) seedDemoPacket();
   const packet = packetStore.get(String(req.params.id));
   if (!packet) {
     res.status(404).json({ error: "Packet not found" });
