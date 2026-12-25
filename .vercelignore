@@ -1,10 +1,10 @@
-data/
-tests/
-docs/*.docx
-docs/*.pdf
-docs/generate_docs*
-.aistudio/
-public/assets/aistudio/
+/data/
+/tests/
+/docs/*.docx
+/docs/*.pdf
+/docs/generate_docs*
+/.aistudio/
+/public/assets/aistudio/
 *.log
 .env
 .env.local
