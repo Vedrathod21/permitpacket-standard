@@ -1,5 +1,6 @@
 {
   "name": "PERMITPACKET STANDARD",
   "description": "Cloud Dynasty structured permit application packet layer bridging scanned attachments to CEQ-compatible machine-readable data.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

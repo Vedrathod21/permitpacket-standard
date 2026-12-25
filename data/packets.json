@@ -1,0 +1,308 @@
+[
+  {
+    "manifest": {
+      "packet_id": "PKT-963E77C0A00F",
+      "standard_version": "1.0.0",
+      "schema_version": "1.1.0",
+      "created_at": "2026-12-25T04:09:57.931Z",
+      "updated_at": "2026-12-25T04:09:57.931Z",
+      "status": "submitted",
+      "title": "Sunrise Solar Array – Building & Environmental Permit Packet",
+      "description": "Complete demonstration packet bridging scanned attachments to structured data under the PermitPacket Standard.",
+      "jurisdiction": "Example County, California",
+      "permit_type": "building_and_environmental",
+      "rule_profile": "building_and_environmental",
+      "assigned_reviewer": "M. Patel, Senior Planner",
+      "brand": "Cloud Dynasty",
+      "brand_tagline": "Beyond Boundaries. Beyond Time.",
+      "schema_ref": "https://clouddynasty.example/standards/permitpacket/v1",
+      "data_record_version": "1",
+      "data_source_agency": null,
+      "data_source_system": "PermitPacket-CloudDynasty",
+      "last_updated": "2026-12-25T04:09:57.931Z"
+    },
+    "project": {
+      "id": "PROJ-9AB963E8B728",
+      "title": "Sunrise Solar Array Phase 1",
+      "description": "Installation of a 5 MW ground-mounted photovoltaic array, inverter stations, access roads, and interconnection infrastructure on approximately 40 acres of previously disturbed agricultural land.",
+      "project_type": "renewable_energy_solar",
+      "sector": "energy",
+      "location_description": "100 Solar Way, Example City, CA",
+      "latitude": 34.0522,
+      "longitude": -118.2437,
+      "lead_agency": "Example County Planning & Building Department",
+      "cooperating_agencies": [],
+      "status": "proposed",
+      "sponsor": {
+        "id": "APP-2D9B4D033A01",
+        "name": "Alex Rivera",
+        "organization": "Sunrise Energy LLC",
+        "email": "alex.rivera@sunrise.example",
+        "phone": "+1-555-0100",
+        "address": null,
+        "role": "applicant"
+      },
+      "estimated_value": 12500000,
+      "start_date": null,
+      "end_date": null,
+      "crs": "EPSG:4326",
+      "boundary": {
+        "type": "Polygon",
+        "crs": "EPSG:4326",
+        "coordinates": [
+          [
+            [
+              -118.2462,
+              34.0504
+            ],
+            [
+              -118.2412,
+              34.0504
+            ],
+            [
+              -118.2412,
+              34.054
+            ],
+            [
+              -118.2462,
+              34.054
+            ],
+            [
+              -118.2462,
+              34.0504
+            ]
+          ]
+        ]
+      }
+    },
+    "processes": [
+      {
+        "id": "PROC-6CB393890914",
+        "process_type": "building_permit",
+        "process_family": "construction",
+        "status": "submitted",
+        "lead_agency": "Example County Building Division",
+        "start_date": null,
+        "target_decision_date": null,
+        "federal_unique_id": null,
+        "permit_number": "BP-2025-00481"
+      },
+      {
+        "id": "PROC-0349CDEA380D",
+        "process_type": "NEPA_EA",
+        "process_family": "environmental_review",
+        "status": "initiated",
+        "lead_agency": "USDA Rural Development",
+        "start_date": null,
+        "target_decision_date": null,
+        "federal_unique_id": null
+      },
+      {
+        "id": "PROC-12044572A961",
+        "process_type": "electrical_permit",
+        "process_family": "construction",
+        "status": "submitted",
+        "lead_agency": "Example County Building Division",
+        "start_date": null,
+        "target_decision_date": null,
+        "federal_unique_id": null
+      }
+    ],
+    "applicants": [
+      {
+        "id": "APP-2D9B4D033A01",
+        "name": "Alex Rivera",
+        "organization": "Sunrise Energy LLC",
+        "email": "alex.rivera@sunrise.example",
+        "phone": "+1-555-0100",
+        "address": null,
+        "role": "applicant"
+      },
+      {
+        "id": "APP-A5E2950DA900",
+        "name": "Jordan Lee, PE",
+        "organization": "Lee Civil & Electrical Engineering",
+        "email": "jordan@leeeng.example",
+        "phone": null,
+        "address": null,
+        "role": "agent"
+      }
+    ],
+    "documents": [
+      {
+        "id": "DOC-2F335F40D45C",
+        "document_type": "application_form",
+        "title": "Scanned Permit Application Form (Wet Signature)",
+        "description": null,
+        "file_name": "application_form_scanned.txt",
+        "mime_type": "text/plain",
+        "page_count": null,
+        "checksum_sha256": "1df3910f8cf6428f47bc394f99eb2cc6a61d929db2b8bb6b01ec2d9a1812f34b",
+        "is_scanned": true,
+        "ocr_status": "completed",
+        "extracted_text_preview": "EXAMPLE COUNTY PERMIT APPLICATION FORM\n========================================\nProject: Sunrise Solar Array Phase 1\nApplicant: Alex Rivera, Sunrise Energy LLC\nAddress: 100 Solar Way, Example City, CA\nDescription: 5 MW ground-mounted PV array\nValuation: $12,500,000\nPermit Number: BP-2025-00481\nSignature: /s/ Alex Rivera   Date: 2025-12-20\n(This file simulates a scanned wet-signed form.)\n",
+        "keywords": [],
+        "publication_date": null,
+        "version": 1,
+        "needs_human_review": false,
+        "classification_confidence": 0.92,
+        "quality_score": 100
+      },
+      {
+        "id": "DOC-96A7664AEB36",
+        "document_type": "site_plan",
+        "title": "Site Plan – Array Layout & Setbacks",
+        "description": "Civil site plan showing array blocks, access, drainage, and property lines.",
+        "file_name": "site_plan_v3.pdf",
+        "mime_type": null,
+        "page_count": null,
+        "checksum_sha256": null,
+        "is_scanned": false,
+        "ocr_status": "not_attempted",
+        "extracted_text_preview": null,
+        "keywords": [
+          "site plan",
+          "setbacks",
+          "array layout"
+        ],
+        "publication_date": null,
+        "version": 1,
+        "needs_human_review": false
+      },
+      {
+        "id": "DOC-5653CB411DC9",
+        "document_type": "drawings",
+        "title": "Preliminary Electrical Single-Line Diagram",
+        "description": null,
+        "file_name": "electrical_sld.pdf",
+        "mime_type": null,
+        "page_count": null,
+        "checksum_sha256": null,
+        "is_scanned": false,
+        "ocr_status": "not_attempted",
+        "extracted_text_preview": null,
+        "keywords": [],
+        "publication_date": null,
+        "version": 1,
+        "needs_human_review": false
+      },
+      {
+        "id": "DOC-C4EF401E2EDB",
+        "document_type": "technical_report",
+        "title": "Biological Resources Assessment (Desktop)",
+        "description": null,
+        "file_name": "bio_resources.pdf",
+        "mime_type": null,
+        "page_count": null,
+        "checksum_sha256": null,
+        "is_scanned": false,
+        "ocr_status": "not_attempted",
+        "extracted_text_preview": null,
+        "keywords": [
+          "biology",
+          "habitat",
+          "sensitive species"
+        ],
+        "publication_date": null,
+        "version": 1,
+        "needs_human_review": false
+      }
+    ],
+    "attachments": [
+      {
+        "id": "ATT-82B3DAEFFF0A",
+        "document_ref_id": "DOC-2F335F40D45C",
+        "original_filename": "scanned_application_form.txt",
+        "stored_path": "attachments/application_form_scanned.txt",
+        "size_bytes": 390,
+        "mime_type": "text/plain",
+        "uploaded_at": "2026-12-25T04:09:57.932Z",
+        "is_primary": true
+      }
+    ],
+    "signatures": [
+      {
+        "id": "SIG-D2DD7B251C63",
+        "signer_name": "Alex Rivera",
+        "signer_role": "Applicant / Authorized Representative",
+        "signature_type": "wet_scan",
+        "signed_at": "2026-12-25T04:09:57.933Z",
+        "document_ref_id": null,
+        "certificate_info": null,
+        "notes": "Wet signature on scanned application form",
+        "verification_status": "wet_scan_evidence"
+      },
+      {
+        "id": "SIG-500CFA79FD6C",
+        "signer_name": "Jordan Lee, PE",
+        "signer_role": "Engineer of Record",
+        "signature_type": "electronic",
+        "signed_at": "2026-12-25T04:09:57.933Z",
+        "document_ref_id": null,
+        "certificate_info": null,
+        "notes": "Electronic seal applied to drawings",
+        "verification_status": "unverified_record"
+      }
+    ],
+    "custom_fields": {
+      "cloud_dynasty_brand": true,
+      "standard": "PERMITPACKET-1.0"
+    },
+    "notes": [
+      "This packet demonstrates the PermitPacket Standard: structured data + original scanned evidence in one portable container.",
+      "Aligned with CEQ NEPA & Permitting Data and Technology Standard concepts."
+    ],
+    "workflow_history": [
+      {
+        "id": "WFE-D92015684F38",
+        "from_status": null,
+        "to_status": "draft",
+        "actor": "Alex Rivera",
+        "actor_role": "applicant",
+        "reason": "Initial permit packet created",
+        "timestamp": "2026-12-25T04:09:57.933Z"
+      },
+      {
+        "id": "WFE-DF4DEEC28648",
+        "from_status": "draft",
+        "to_status": "submitted",
+        "actor": "Alex Rivera",
+        "actor_role": "applicant",
+        "reason": "Submitted with wet-signed application form and site plan",
+        "timestamp": "2026-12-25T04:09:57.933Z"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "TSK-6BF5CDF8709D",
+        "title": "Verify wet-signed form against applicant record",
+        "assignee": "M. Patel, Senior Planner",
+        "status": "open",
+        "due_date": "2027-01-15",
+        "notes": "Confirm signature date and valuation match engineering estimate.",
+        "created_at": "2026-12-25T04:09:57.933Z"
+      }
+    ],
+    "comments": [
+      {
+        "id": "CMT-45839E4FE1F6",
+        "author": "Alex Rivera",
+        "author_role": "applicant",
+        "body": "Wet-signed application scan attached as primary evidence alongside structured project metadata.",
+        "created_at": "2026-12-25T04:09:57.933Z"
+      }
+    ],
+    "audit_log": [
+      {
+        "id": "AUD-A3A24744DBD3",
+        "action": "packet.seeded",
+        "actor": "system",
+        "actor_role": "admin",
+        "resource_id": "PKT-963E77C0A00F",
+        "outcome": "success",
+        "summary": "Seeded Sunrise Solar Array Phase 1 demo packet (v1.1.0 schema).",
+        "timestamp": "2026-12-25T04:09:57.933Z"
+      }
+    ]
+  }
+]

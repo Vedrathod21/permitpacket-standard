@@ -1,15 +1,18 @@
 /**
- * Core data models for PERMITPACKET STANDARD.
+ * Core data models for PERMITPACKET STANDARD (v1.1.0, backward-compatible with v1.0.0).
  * Aligned with CEQ NEPA & Permitting Data and Technology Standard (v1.2)
- * while adding a practical "packet" container for attachments and
- * paper-to-digital bridging.
+ * while adding a practical "packet" container for attachments, workflow,
+ * audit trail, geospatial metadata, and paper-to-digital bridging.
  */
+
+export const SCHEMA_VERSION = "1.1.0";
 
 export enum PacketStatus {
   DRAFT = "draft",
   SUBMITTED = "submitted",
   UNDER_REVIEW = "under_review",
   ADDITIONAL_INFO_REQUIRED = "additional_info_required",
+  RESUBMITTED = "resubmitted",
   APPROVED = "approved",
   DENIED = "denied",
   WITHDRAWN = "withdrawn",
@@ -41,6 +44,14 @@ export enum SignatureType {
   NOTARIZED_SCAN = "notarized_scan",
 }
 
+export type SignatureVerificationStatus =
+  | "unverified_record"
+  | "wet_scan_evidence"
+  | "pending_pki_verification"
+  | "provider_verified";
+
+export type UserRole = "applicant" | "reviewer" | "admin" | "auditor";
+
 export function utcNowIso(): string {
   return new Date().toISOString();
 }
@@ -61,6 +72,12 @@ export interface Applicant {
   [key: string]: unknown;
 }
 
+export interface GeoBoundary {
+  type: "Polygon";
+  coordinates: number[][][];
+  crs?: string; // default EPSG:4326
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -70,6 +87,8 @@ export interface Project {
   location_description: string | null;
   latitude: number | null;
   longitude: number | null;
+  boundary?: GeoBoundary | null;
+  crs?: string; // default EPSG:4326
   lead_agency: string | null;
   cooperating_agencies: string[];
   status: string;
@@ -89,6 +108,7 @@ export interface Process {
   start_date: string | null;
   target_decision_date: string | null;
   federal_unique_id: string | null;
+  permit_number?: string | null;
   [key: string]: unknown;
 }
 
@@ -106,6 +126,12 @@ export interface DocumentRef {
   extracted_text_preview: string | null;
   keywords: string[];
   publication_date: string | null;
+  version?: number;
+  supersedes_id?: string | null;
+  classification_confidence?: number | null;
+  quality_score?: number | null;
+  needs_human_review?: boolean;
+  duplicate_of_id?: string | null;
   [key: string]: unknown;
 }
 
@@ -118,8 +144,9 @@ export interface Attachment {
   mime_type: string;
   uploaded_at: string;
   is_primary: boolean;
+  checksum_sha256?: string | null;
+  retention_policy?: string | null;
   custom_source_path?: string;
-  /** Optional UTF-8 text or base64 content payload stored in memory for zip serialization */
   content_base64?: string;
   [key: string]: unknown;
 }
@@ -133,12 +160,54 @@ export interface SignatureBlock {
   document_ref_id: string | null;
   certificate_info: string | null;
   notes: string | null;
+  verification_status?: SignatureVerificationStatus;
+  document_checksum_sha256?: string | null;
   [key: string]: unknown;
+}
+
+export interface WorkflowEvent {
+  id: string;
+  from_status: PacketStatus | null;
+  to_status: PacketStatus;
+  actor: string;
+  actor_role: UserRole;
+  reason: string;
+  timestamp: string;
+}
+
+export interface ReviewTask {
+  id: string;
+  title: string;
+  assignee: string;
+  status: "open" | "in_progress" | "completed";
+  due_date: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface PacketComment {
+  id: string;
+  author: string;
+  author_role: UserRole;
+  body: string;
+  created_at: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  action: string;
+  actor: string;
+  actor_role: UserRole;
+  resource_id: string;
+  outcome: "success" | "denied" | "error";
+  summary: string;
+  timestamp: string;
 }
 
 export interface PacketManifest {
   packet_id: string;
   standard_version: string;
+  schema_version?: string;
   created_at: string;
   updated_at: string;
   status: PacketStatus;
@@ -146,6 +215,8 @@ export interface PacketManifest {
   description: string | null;
   jurisdiction: string | null;
   permit_type: string | null;
+  rule_profile?: string;
+  assigned_reviewer?: string | null;
   brand: string;
   brand_tagline: string;
   schema_ref: string;
@@ -166,6 +237,10 @@ export interface PermitPacket {
   signatures: SignatureBlock[];
   custom_fields: Record<string, unknown>;
   notes: string[];
+  workflow_history?: WorkflowEvent[];
+  tasks?: ReviewTask[];
+  comments?: PacketComment[];
+  audit_log?: AuditEvent[];
   [key: string]: unknown;
 }
 
@@ -177,6 +252,7 @@ export interface CeqCompatibleView {
   packet_id: string;
   status: string;
   standard: string;
+  schema_version: string;
 }
 
 export function createManifest(title: string, description?: string | null): PacketManifest {
@@ -184,6 +260,7 @@ export function createManifest(title: string, description?: string | null): Pack
   return {
     packet_id: newId("PKT"),
     standard_version: "1.0.0",
+    schema_version: SCHEMA_VERSION,
     created_at: now,
     updated_at: now,
     status: PacketStatus.DRAFT,
@@ -191,6 +268,8 @@ export function createManifest(title: string, description?: string | null): Pack
     description: description || null,
     jurisdiction: null,
     permit_type: null,
+    rule_profile: "default",
+    assigned_reviewer: null,
     brand: "Cloud Dynasty",
     brand_tagline: "Beyond Boundaries. Beyond Time.",
     schema_ref: "https://clouddynasty.example/standards/permitpacket/v1",
@@ -210,6 +289,7 @@ export function toCeqCompatible(packet: PermitPacket): CeqCompatibleView {
     packet_id: packet.manifest.packet_id,
     status: packet.manifest.status,
     standard: "PermitPacket-1.0 + CEQ-NEPA-Permitting-v1.2",
+    schema_version: packet.manifest.schema_version ?? SCHEMA_VERSION,
   };
 }
 
@@ -217,4 +297,54 @@ export function touchManifest(packet: PermitPacket): void {
   const now = utcNowIso();
   packet.manifest.updated_at = now;
   packet.manifest.last_updated = now;
+}
+
+/**
+ * Backward-compatible migration helper: upgrades any v1.0.0 packet payload
+ * to v1.1.0 enterprise structure without discarding existing fields.
+ */
+export function migratePacket(raw: PermitPacket): PermitPacket {
+  const packet = structuredClone(raw);
+  packet.manifest.schema_version = packet.manifest.schema_version ?? SCHEMA_VERSION;
+  packet.manifest.rule_profile = packet.manifest.rule_profile ?? (packet.manifest.permit_type || "default");
+  packet.manifest.assigned_reviewer = packet.manifest.assigned_reviewer ?? null;
+
+  packet.project.crs = packet.project.crs ?? "EPSG:4326";
+  packet.project.cooperating_agencies = packet.project.cooperating_agencies ?? [];
+  packet.processes = packet.processes ?? [];
+  packet.applicants = packet.applicants ?? [];
+  packet.documents = (packet.documents ?? []).map((doc) => ({
+    ...doc,
+    version: doc.version ?? 1,
+    keywords: doc.keywords ?? [],
+    needs_human_review: doc.needs_human_review ?? (doc.is_scanned && doc.ocr_status !== "completed"),
+  }));
+  packet.attachments = packet.attachments ?? [];
+  packet.signatures = (packet.signatures ?? []).map((sig) => ({
+    ...sig,
+    verification_status:
+      sig.verification_status ??
+      (sig.signature_type === SignatureType.WET_SCAN || sig.signature_type === SignatureType.NOTARIZED_SCAN
+        ? "wet_scan_evidence"
+        : sig.signature_type === SignatureType.DIGITAL_CERTIFICATE
+          ? "pending_pki_verification"
+          : "unverified_record"),
+  }));
+  packet.custom_fields = packet.custom_fields ?? {};
+  packet.notes = packet.notes ?? [];
+  packet.workflow_history = packet.workflow_history ?? [
+    {
+      id: newId("WFE"),
+      from_status: null,
+      to_status: packet.manifest.status,
+      actor: "system-migration",
+      actor_role: "admin",
+      reason: `Baseline state migrated to schema v${SCHEMA_VERSION}`,
+      timestamp: packet.manifest.created_at ?? utcNowIso(),
+    },
+  ];
+  packet.tasks = packet.tasks ?? [];
+  packet.comments = packet.comments ?? [];
+  packet.audit_log = packet.audit_log ?? [];
+  return packet;
 }
