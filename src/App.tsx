@@ -253,7 +253,16 @@ export default function App() {
 
   const loadSummaries = useCallback(async () => {
     const res = await fetch("/api/packets");
-    if (!res.ok) throw new Error("Failed to load packets");
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        if (body?.error) detail = `${detail}: ${body.error}`;
+      } catch {
+        /* ignore non-JSON body */
+      }
+      throw new Error(`Failed to load packets (${detail})`);
+    }
     const data = (await res.json()) as { packets: PacketSummary[] };
     setSummaries(data.packets);
     return data.packets;

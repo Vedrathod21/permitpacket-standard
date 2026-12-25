@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "vite build && npm run build:api",
+    "build:api": "node scripts/build-api.mjs",
     "start": "tsx server.ts",
     "lint": "tsc --noEmit",
     "test": "tsx tests/permitpacket.test.ts",
